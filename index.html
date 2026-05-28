@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para alguien especial ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Tarjeta Inicial */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+            max-width: 90%;
+            width: 400px;
+            z-index: 10;
+            border: 2px solid #ff85a1;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            animation: aparecer 1.5s ease-out;
+        }
+
+        h1 {
+            color: #ff477e;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #6c757d;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .heart-btn {
+            background-color: #ff477e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 71, 126, 0.4);
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.05);
+            background-color: #ff7096;
+        }
+
+        /* Flores Flotantes */
+        .elemento-flotante {
+            position: absolute;
+            bottom: -50px;
+            pointer-events: none;
+            animation: flotar 5s linear infinite;
+            z-index: 5;
+        }
+
+        /* Contenedor del Árbol de Girasoles */
+        #contenedor-arbol {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            bottom: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .tronco {
+            width: 16px;
+            height: 0px;
+            background: linear-gradient(to top, #5c4033, #8b5a2b);
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            transition: height 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .rama {
+            position: absolute;
+            height: 8px;
+            background: #8b5a2b;
+            border-radius: 4px;
+            transform-origin: left center;
+            opacity: 0;
+            transition: all 1.5s ease;
+        }
+
+        .girasol-arbol {
+            position: absolute;
+            font-size: 0px;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275), font-size 1s;
+        }
+
+        /* Botón de control de audio manual */
+        .audio-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid #ff85a1;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes flotar {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-105vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Botón de control por si las moscas -->
+    <div class="audio-control" id="btn-audio" onclick="toggleAudio()">🔇</div>
+
+    <!-- REPRODUCTOR APUNTANDO DIRECTO A TU ARCHIVO SUBIDO CON ACENTO -->
+    <audio id="musica-fondo" loop preload="auto">
+        <source src="Ahí.mp3" type="audio/mpeg">
+        Tu navegador no soporta este elemento de audio.
+    </audio>
+
+    <!-- TARJETA PRINCIPAL -->
+    <div class="card" id="mi-tarjeta">
+        <h1>¡Hola, mi niña! ✨</h1>
+        <p>Hoy quería recordarte lo mucho que me gustas, sé que hemos tenido días en donde no entendemos lo que está pasando, pero me importas demasiado por eso mismo estoy aquí, solo quería decirte que te quiero con todo mi corazón y no quiero que te alejes de mí. Presiona el botón para ver algo bonito.</p>
+        <button class="heart-btn" onclick="iniciarSorpresa()">Presiona aquí ❤️</button>
+    </div>
+
+    <div id="contenedor-arbol"></div>
+
+    <script>
+        const flores = ['🌻', '🌷', '🌻', '🌷', '✨', '💛', '🌷', '🌻'];
+        const musica = document.getElementById('musica-fondo');
+        const btnAudio = document.getElementById('btn-audio');
+
+        // Forzar activación del canal de audio con el primer toque
+        document.addEventListener('click', function() {
+            var context = new (window.AudioContext || window.webkitAudioContext)();
+            if (context.state === 'suspended') {
+                context.resume();
+            }
+        }, { once: true });
+
+        function toggleAudio() {
+            if (musica.paused) {
+                musica.play();
+                btnAudio.innerText = '🔊';
+            } else {
+                musica.pause();
+                btnAudio.innerText = '🔇';
+            }
+        }
+
+        function crearFlorFlotante() {
+            const elemento = document.createElement('div');
+            elemento.classList.add('elemento-flotante');
+            elemento.innerText = flores[Math.floor(Math.random() * flores.length)];
+            elemento.style.left = Math.random() * 100 + 'vw';
+            elemento.style.fontSize = Math.random() * (40 - 22) + 22 + 'px';
+            
+            const duracion = Math.random() * (6 - 3.5) + 3.5;
+            elemento.style.animationDuration = duracion + 's';
+
+            document.body.appendChild(elemento);
+
+            setTimeout(() => {
+                elemento.remove();
+            }, duracion * 1000);
+        }
+
+        function construirArbolGirasoles() {
+            const contenedor = document.getElementById('contenedor-arbol');
+            const tronco = document.createElement('div');
+            tronco.classList.add('tronco');
+            contenedor.appendChild(tronco);
+
+            setTimeout(() => {
+                tronco.style.height = window.innerHeight * 0.45 + 'px';
+            }, 100);
+
+            const configuracionRamas = [
+                { top: '30%', left: '100%', ancho: '60px', rotacion: '-30deg', delay: 1200 },
+                { top: '45%', left: '-300%', ancho: '65px', rotacion: '210deg', delay: 1400 },
+                { top: '60%', left: '100%', ancho: '50px', rotacion: '-15deg', delay: 1600 },
+                { top: '20%', left: '-200%', ancho: '50px', rotacion: '195deg', delay: 1700 },
+                { top: '0%', left: '50%', ancho: '0px', rotacion: '0deg', delay: 2000, principal: true }
+            ];
+
+            configuracionRamas.forEach(conf => {
+                setTimeout(() => {
+                    if (!conf.principal) {
+                        const rama = document.createElement('div');
+                        rama.classList.add('rama');
+                        rama.style.top = conf.top;
+                        rama.style.left = conf.left.includes('-') ? '0px' : '100%';
+                        rama.style.width = conf.ancho;
+                        rama.style.transform = `rotate(${conf.rotacion})`;
+                        rama.style.opacity = '1';
+                        tronco.appendChild(rama);
+                    }
+
+                    const girasol = document.createElement('div');
+                    girasol.classList.add('girasol-arbol');
+                    girasol.innerText = '🌻';
+                    girasol.style.fontSize = '65px';
+                    girasol.style.top = conf.top;
+                    
+                    if(conf.principal) {
+                        girasol.style.left = '50%';
+                        girasol.style.fontSize = '85px';
+                    } else {
+                        girasol.style.left = conf.left.includes('-') ? `-${conf.ancho}` : `calc(100% + ${conf.ancho})`;
+                    }
+
+                    tronco.appendChild(girasol);
+
+                    setTimeout(() => {
+                        girasol.style.transform = 'translate(-50%, -50%) scale(1)';
+                    }, 50);
+
+                }, conf.delay);
+            });
+        }
+
+        function iniciarSorpresa() {
+            musica.play().then(() => {
+                btnAudio.innerText = '🔊';
+            }).catch(error => {
+                console.log("Bloqueo superado", error);
+            });
+
+            const tarjeta = document.getElementById('mi-tarjeta');
+            tarjeta.style.opacity = '0';
+            tarjeta.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                tarjeta.remove();
+                construirArbolGirasoles();
+            }, 800);
+
+            for(let i = 0; i < 25; i++) {
+                setTimeout(crearFlorFlotante, i * 120);
+            }
+            setInterval(crearFlorFlotante, 250);
+        }
+    </script>
+</body>
+</html>
